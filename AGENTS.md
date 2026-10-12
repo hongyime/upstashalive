@@ -175,3 +175,19 @@ not assume one shared MCP config is read by every agent.
 - [Cursor AI Documentation](https://docs.cursor.com/)
 - [Claude Code Documentation](https://docs.anthropic.com/claude/code)
 - [Dependabot Configuration](https://docs.github.com/en/code-security/dependabot)
+
+## upstashkeepalive Project Notes
+
+- Stack: TypeScript Cloudflare Worker, Wrangler, Node.js test runner, and the
+  Upstash Redis REST API.
+- Commands: use npm ci, npm run dev, npm run typecheck, npm test, and
+  npx wrangler deploy --dry-run --outdir dist.
+- Scheduled work runs daily at 08:17 UTC. The manual /ping endpoint requires
+  PING_SECRET as the secret query parameter.
+- Required Worker secrets are the URL and token for each database,
+  PING_SECRET, and DISCORD_WEBHOOK_URL. Never commit secret values or populate
+  .env.example with real values.
+- Deploy with an interactive npx wrangler login followed by
+  ./deploy-worker.sh. Do not perform a real deployment unless the owner asks.
+- For this repository, commit and push directly to main when requested; do not
+  open a pull request.

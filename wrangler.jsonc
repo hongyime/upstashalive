@@ -1,0 +1,18 @@
+/**
+ * Cloudflare Worker config for Upstash Redis keepalive.
+ * Runs daily at 08:17 UTC, staggered from supabasealive.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "upstashkeepalive",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": ["17 8 * * *"]
+  }
+}

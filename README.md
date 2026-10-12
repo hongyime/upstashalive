@@ -1,47 +1,105 @@
-# Project Name
+# upstashkeepalive
 
-Short description of what this project does and who it is for.
+A Cloudflare Worker that keeps selected Upstash Redis databases active with one
+daily write and read-back through the Upstash REST API.
 
-## Start Here
+## Why
 
-This repository was created from `hongyime/theprawntemplate`.
+Upstash's current FAQ says free-tier databases are archived after a minimum of
+30 days of inactivity. Older community reports have described shorter windows,
+so this Worker writes daily as a precaution. Upstash keeps a backup when a free
+database is archived; this job is intended to avoid inactivity archival, not to
+replace backups.
 
-For project work:
+References: [Upstash inactivity FAQ](https://upstash.com/docs/redis/help/faq)
+and [Upstash REST API](https://upstash.com/docs/redis/features/restapi).
 
-1. Replace this README with the real project name and description.
-2. Add setup instructions before asking someone else to run it.
-3. Keep secrets out of git. Use environment variables and `.env.example`.
-4. Open pull requests for review instead of committing directly to `main`.
+## Architecture
 
-For agents:
+- Cloudflare Cron Trigger runs every day at 08:17 UTC.
+- Each configured database receives a POST SET to
+  upstashkeepalive:ping with the current ISO timestamp and a 604800-second
+  expiry.
+- The Worker then issues GET for the same key and confirms the returned value
+  matches the timestamp it wrote.
+- Database results are reported as ok, write_fail, read_fail,
+  skipped_no_config, or network_error.
+- Failures are logged and summarized to Discord when a webhook is configured.
+- The public root page lists database names and the schedule. Manual probes at
+  /ping require the PING_SECRET query parameter.
 
-1. Read `AGENTS.md`.
-2. If `.agents/STATE.md` exists, read it before changing files.
-3. Do not write secrets or personal details into `.agents/`.
+Only the database name, status, HTTP status codes, and duration appear in
+results. REST URLs, tokens, the ping secret, and the Discord webhook URL are
+never returned or logged.
 
-## What It Does
+## Databases and secrets
 
-Describe the concrete workflow or product behavior here.
+| Database | REST URL secret | REST token secret |
+| --- | --- | --- |
+| sgconnectsphere | UPSTASH_REDIS_REST_URL_SGCONNECTSPHERE | UPSTASH_REDIS_REST_TOKEN_SGCONNECTSPHERE |
+| swiperboxd | UPSTASH_REDIS_REST_URL_SWIPERBOXD | UPSTASH_REDIS_REST_TOKEN_SWIPERBOXD |
 
-## Stack
+| Other secret | Purpose |
+| --- | --- |
+| PING_SECRET | Authorizes manual GET /ping?secret=... requests |
+| DISCORD_WEBHOOK_URL | Receives a message when any database is not ok |
 
-List the runtime, framework, database, APIs, and deployment target.
+All values must be configured as Cloudflare Worker secrets. The tracked
+.env.example contains empty values only. Do not commit credentials or local
+secret files.
 
-## Setup
+## Setup and local development
 
-Add exact commands needed to install dependencies and run locally.
+Install dependencies:
+
+    npm ci
+
+Start the local Worker:
+
+    npm run dev
+
+The worker tests use mocked Upstash and Discord requests:
+
+    npm test
+    npm run typecheck
 
 ## Deploy
 
-Add deployment instructions, or state clearly that this repo is not deployed.
+Install dependencies and provide all required secret values through the
+process environment, using a local secret manager or shell environment. Do not
+fill them into .env.example.
 
-> **Warning:** Cloudflare Workers are restricted to the Free Tier limit of 100,000 requests per day. Ensure `wrangler.toml` is configured to fail-open so static assets continue to serve if the limit is exceeded.
+Log in interactively if this machine is not already authenticated, then run:
+
+    npx wrangler login
+    ./deploy-worker.sh
+
+The script checks that the two database URL/token pairs, PING_SECRET, and
+DISCORD_WEBHOOK_URL are present. It logs in, deploys the Worker, then sends
+each value to Wrangler's secret prompt through standard input. It does not
+print secret values.
+
+The daily Worker schedule is 08:17 UTC, deliberately 17 minutes after
+supabasealive.
+
+## Add a database
+
+1. Add its name and matching URL/token environment-variable names to the
+   DATABASES array and Env interface in src/index.ts.
+2. Provide UPSTASH_REDIS_REST_URL_<NAME> and
+   UPSTASH_REDIS_REST_TOKEN_<NAME> in the deployment environment. The deploy
+   script discovers additional variables with these prefixes.
+3. Add empty entries to .env.example and document the database in the table
+   above.
+4. Add or update a test fixture and run the checks listed above.
 
 ## Checks
 
-Run the project checks before opening a pull request. Add the real commands once
-the stack is chosen.
+    npm ci
+    npx tsc --noEmit
+    npm test
+    npx wrangler deploy --dry-run --outdir dist
 
 ## License
 
-Apache-2.0. See `LICENSE` and `NOTICE`.
+Apache-2.0. See LICENSE and NOTICE.

@@ -1,3 +1,6 @@
-2026-09-16: Baseline review batch-a. Created STATE.md and JOURNAL.md alongside STATE.template.md (template preserved). Pre-existing dirty tree (PostHog/Sentry/Cloudflare Pages additions) stashed under label pre-baseline-review-20260916-preserved-local-edits for owner review — potential paid-service exposure not committed. Two Dependabot PRs (#3, #5) pending.
+# JOURNAL
 
-- 2026-09-27: Remove the optional personal security contact and preserve private reporting guidance through a reviewed maintenance pull request.
+- 2026-10-13: Scaffolded upstashkeepalive as a Cloudflare Worker that writes
+  and reads a seven-day Upstash keepalive key for sgconnectsphere and
+  swiperboxd. Set its cron to 08:17 UTC, added tests and a secret-aware deploy
+  script, and documented the current Upstash FAQ archival window.
