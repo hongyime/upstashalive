@@ -4,3 +4,6 @@
   and reads a seven-day Upstash keepalive key for sgconnectsphere and
   swiperboxd. Set its cron to 08:17 UTC, added tests and a secret-aware deploy
   script, and documented the current Upstash FAQ archival window.
+- 2026-10-13: Gated the inherited Bun fixture workflow behind an opt-in repo
+  variable after its push run failed because it assumed the template CI's
+  Bun-aware build job; this Worker uses the requested Node-only CI.

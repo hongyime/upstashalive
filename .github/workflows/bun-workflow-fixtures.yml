@@ -25,6 +25,9 @@ concurrency:
 
 jobs:
   fixture:
+    # This suite tests the generic Bun-aware CI template. This Worker uses
+    # Node-only CI; opt in only if Bun support is intentionally added here.
+    if: ${{ vars.BUN_FIXTURES_ENABLED == 'true' }}
     name: Bun fixture (${{ matrix.format }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
