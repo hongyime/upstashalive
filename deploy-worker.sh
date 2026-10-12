@@ -7,6 +7,10 @@ required_vars=(
   UPSTASH_REDIS_REST_URL_SWIPERBOXD
   UPSTASH_REDIS_REST_TOKEN_SWIPERBOXD
   PING_SECRET
+)
+
+# DISCORD_WEBHOOK_URL is optional: the Worker skips Discord alerts when unset.
+optional_vars=(
   DISCORD_WEBHOOK_URL
 )
 missing_vars=()
@@ -32,7 +36,12 @@ while IFS= read -r name; do
   esac
 done < <(compgen -e)
 
-secret_names=("${upstash_secret_names[@]}" PING_SECRET DISCORD_WEBHOOK_URL)
+secret_names=("${upstash_secret_names[@]}" PING_SECRET)
+for name in "${optional_vars[@]}"; do
+  if [[ -n "$(printenv "$name" || true)" ]]; then
+    secret_names+=("$name")
+  fi
+done
 
 printf '1. Logging into Cloudflare (this may open your browser)...\n'
 npx wrangler login
