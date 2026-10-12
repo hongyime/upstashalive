@@ -1,0 +1,30 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Deploy to Cloudflare Pages
+        # This is a template repo: CLOUDFLARE_API_TOKEN/ACCOUNT_ID are not set
+        # here on purpose, so this step is skipped rather than permanently
+        # failing CI. Repos created from this template should set both
+        # secrets (and replace the projectName placeholder below) to enable
+        # real deploys.
+        if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' }}
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=your-project-name
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
