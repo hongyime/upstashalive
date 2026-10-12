@@ -7,3 +7,5 @@
 - 2026-10-13: Gated the inherited Bun fixture workflow behind an opt-in repo
   variable after its push run failed because it assumed the template CI's
   Bun-aware build job; this Worker uses the requested Node-only CI.
+- 2026-10-13: Verified the final Worker CI, TruffleHog, and LFS checks passed;
+  the Bun fixture workflow skipped as intended for the Node-only project.
