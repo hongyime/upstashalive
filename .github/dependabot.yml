@@ -1,14 +1,5 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "15:00"
-    labels:
-      - "dependencies"
-
   # Conservative shared default.
   #
   # Language package ecosystems are intentionally not synced from sourcerepo:
