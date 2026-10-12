@@ -176,7 +176,7 @@ not assume one shared MCP config is read by every agent.
 - [Claude Code Documentation](https://docs.anthropic.com/claude/code)
 - [Dependabot Configuration](https://docs.github.com/en/code-security/dependabot)
 
-## upstashkeepalive Project Notes
+## upstashalive Project Notes
 
 - Stack: TypeScript Cloudflare Worker, Wrangler, Node.js test runner, and the
   Upstash Redis REST API.

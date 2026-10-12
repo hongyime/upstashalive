@@ -1,4 +1,4 @@
-# upstashkeepalive
+# upstashalive
 
 A Cloudflare Worker that keeps selected Upstash Redis databases active with one
 daily write and read-back through the Upstash REST API.
@@ -18,7 +18,7 @@ and [Upstash REST API](https://upstash.com/docs/redis/features/restapi).
 
 - Cloudflare Cron Trigger runs every day at 08:17 UTC.
 - Each configured database receives a POST SET to
-  upstashkeepalive:ping with the current ISO timestamp and a 604800-second
+  upstashalive:ping with the current ISO timestamp and a 604800-second
   expiry.
 - The Worker then issues GET for the same key and confirms the returned value
   matches the timestamp it wrote.

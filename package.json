@@ -1,5 +1,5 @@
 {
-  "name": "upstashkeepalive",
+  "name": "upstashalive",
   "version": "1.0.0",
   "private": true,
   "description": "Cloudflare Worker that keeps Upstash Redis databases active with daily writes.",

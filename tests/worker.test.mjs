@@ -124,10 +124,10 @@ test("each configured database receives SET then GET with its REST token", async
     const writeUrl = new URL(databaseCalls[0].url);
     const writeParts = writeUrl.pathname.split("/");
     assert.equal(writeParts[1], "set");
-    assert.equal(writeParts[2], "upstashkeepalive:ping");
+    assert.equal(writeParts[2], "upstashalive:ping");
     assert.match(decodeURIComponent(writeParts[3]), /^\d{4}-\d{2}-\d{2}T.*Z$/);
     assert.deepEqual(writeParts.slice(4), ["EX", "604800"]);
-    assert.equal(new URL(databaseCalls[1].url).pathname, "/get/upstashkeepalive:ping");
+    assert.equal(new URL(databaseCalls[1].url).pathname, "/get/upstashalive:ping");
   }
 });
 

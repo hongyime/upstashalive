@@ -34,7 +34,7 @@ const DATABASES: DatabaseConfig[] = [
   },
 ];
 
-const PING_KEY = "upstashkeepalive:ping";
+const PING_KEY = "upstashalive:ping";
 const PING_TTL_SECONDS = 604800;
 
 type PingStatus =
@@ -162,7 +162,7 @@ async function notifyDiscord(env: Env, results: PingResult[]): Promise<void> {
       .join(" ");
     return "❌ " + result.name + " — " + result.status + (statusCodes ? " (" + statusCodes + ")" : "");
   });
-  const content = ["**upstashkeepalive** reported non-OK databases:", ...lines].join("\n");
+  const content = ["**upstashalive** reported non-OK databases:", ...lines].join("\n");
 
   try {
     const response = await fetch(webhookUrl, {
@@ -195,11 +195,11 @@ function renderStatusPage(): string {
     "<head>",
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
-    "  <title>upstashkeepalive</title>",
+    "  <title>upstashalive</title>",
     "  <style>body{font:16px system-ui,sans-serif;max-width:42rem;margin:3rem auto;padding:0 1rem;color:#17212b}code{background:#f2f4f7;padding:.15rem .35rem;border-radius:.25rem}</style>",
     "</head>",
     "<body>",
-    "  <h1>upstashkeepalive</h1>",
+    "  <h1>upstashalive</h1>",
     "  <p>Cloudflare Worker that writes and reads one short-lived keepalive key per configured Upstash Redis database.</p>",
     "  <p>Daily schedule: 08:17 UTC. Manual probes require the <code>/ping</code> secret.</p>",
     "  <h2>Databases</h2>",
