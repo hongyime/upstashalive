@@ -36,8 +36,7 @@ never returned or logged.
 
 | Database | REST URL secret | REST token secret |
 | --- | --- | --- |
-| sgconnectsphere | UPSTASH_REDIS_REST_URL_SGCONNECTSPHERE | UPSTASH_REDIS_REST_TOKEN_SGCONNECTSPHERE |
-| swiperboxd | UPSTASH_REDIS_REST_URL_SWIPERBOXD | UPSTASH_REDIS_REST_TOKEN_SWIPERBOXD |
+| theprawnsplit | UPSTASH_REDIS_REST_URL | UPSTASH_REDIS_REST_TOKEN |
 
 | Other secret | Purpose |
 | --- | --- |
@@ -74,10 +73,10 @@ Log in interactively if this machine is not already authenticated, then run:
     npx wrangler login
     ./deploy-worker.sh
 
-The script checks that the two database URL/token pairs, PING_SECRET, and
-DISCORD_WEBHOOK_URL are present. It logs in, deploys the Worker, then sends
-each value to Wrangler's secret prompt through standard input. It does not
-print secret values.
+The script checks that the database URL/token pair and PING_SECRET are
+present (DISCORD_WEBHOOK_URL is optional). It logs in, deploys the Worker,
+then sends each value to Wrangler's secret prompt through standard input. It
+does not print secret values.
 
 The daily Worker schedule is 08:17 UTC, deliberately 17 minutes after
 supabasealive.
@@ -87,8 +86,10 @@ supabasealive.
 1. Add its name and matching URL/token environment-variable names to the
    DATABASES array and Env interface in src/index.ts.
 2. Provide UPSTASH_REDIS_REST_URL_<NAME> and
-   UPSTASH_REDIS_REST_TOKEN_<NAME> in the deployment environment. The deploy
-   script discovers additional variables with these prefixes.
+   UPSTASH_REDIS_REST_TOKEN_<NAME> in the deployment environment (the first
+   database uses the un-suffixed UPSTASH_REDIS_REST_URL /
+   UPSTASH_REDIS_REST_TOKEN). The deploy script discovers variables with
+   these names and prefixes.
 3. Add empty entries to .env.example and document the database in the table
    above.
 4. Add or update a test fixture and run the checks listed above.

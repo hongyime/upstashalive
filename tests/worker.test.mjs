@@ -6,20 +6,12 @@ const PING_SECRET = "synthetic-ping-secret";
 const WEBHOOK_URL = "https://discord.invalid/webhook-synthetic";
 const DATABASES = [
   {
-    name: "sgconnectsphere",
-    host: "sgconnectsphere.redis.invalid",
-    urlEnv: "UPSTASH_REDIS_REST_URL_SGCONNECTSPHERE",
-    tokenEnv: "UPSTASH_REDIS_REST_TOKEN_SGCONNECTSPHERE",
-    url: "https://sgconnectsphere.redis.invalid",
-    token: "synthetic-token-sgconnectsphere",
-  },
-  {
-    name: "swiperboxd",
-    host: "swiperboxd.redis.invalid",
-    urlEnv: "UPSTASH_REDIS_REST_URL_SWIPERBOXD",
-    tokenEnv: "UPSTASH_REDIS_REST_TOKEN_SWIPERBOXD",
-    url: "https://swiperboxd.redis.invalid",
-    token: "synthetic-token-swiperboxd",
+    name: "theprawnsplit",
+    host: "theprawnsplit.redis.invalid",
+    urlEnv: "UPSTASH_REDIS_REST_URL",
+    tokenEnv: "UPSTASH_REDIS_REST_TOKEN",
+    url: "https://theprawnsplit.redis.invalid",
+    token: "synthetic-token-theprawnsplit",
   },
 ];
 const SECRET_VALUES = [
@@ -106,12 +98,9 @@ test("each configured database receives SET then GET with its REST token", async
   assert.equal(response.status, 200);
   assert.deepEqual(
     payload.results.map((result) => [result.name, result.status]),
-    [
-      ["sgconnectsphere", "ok"],
-      ["swiperboxd", "ok"],
-    ],
+    [["theprawnsplit", "ok"]],
   );
-  assert.equal(redisCalls.length, 4);
+  assert.equal(redisCalls.length, 2);
 
   for (const database of DATABASES) {
     const databaseCalls = redisCalls.filter((call) => new URL(call.url).hostname === database.host);
@@ -143,13 +132,13 @@ test("missing database URL or token returns skipped_no_config without requests",
 
 test("write failures report write_fail and stop before GET for that database", async (t) => {
   const mock = stubFetch(t, {
-    writeFailures: new Map([["sgconnectsphere.redis.invalid", 503]]),
+    writeFailures: new Map([["theprawnsplit.redis.invalid", 503]]),
   });
   const response = await worker.fetch(manualRequest(), configuredEnv());
   const payload = await response.json();
-  const failed = payload.results.find((result) => result.name === "sgconnectsphere");
+  const failed = payload.results.find((result) => result.name === "theprawnsplit");
   const failedCalls = mock.calls.filter(
-    (call) => new URL(call.url).hostname === "sgconnectsphere.redis.invalid",
+    (call) => new URL(call.url).hostname === "theprawnsplit.redis.invalid",
   );
 
   assert.equal(failed.status, "write_fail");
@@ -159,13 +148,13 @@ test("write failures report write_fail and stop before GET for that database", a
 
 test("GET failures report read_fail after a successful SET", async (t) => {
   const mock = stubFetch(t, {
-    readFailures: new Map([["sgconnectsphere.redis.invalid", 502]]),
+    readFailures: new Map([["theprawnsplit.redis.invalid", 502]]),
   });
   const response = await worker.fetch(manualRequest(), configuredEnv());
   const payload = await response.json();
-  const failed = payload.results.find((result) => result.name === "sgconnectsphere");
+  const failed = payload.results.find((result) => result.name === "theprawnsplit");
   const failedCalls = mock.calls.filter(
-    (call) => new URL(call.url).hostname === "sgconnectsphere.redis.invalid",
+    (call) => new URL(call.url).hostname === "theprawnsplit.redis.invalid",
   );
 
   assert.equal(failed.status, "read_fail");
@@ -175,13 +164,13 @@ test("GET failures report read_fail after a successful SET", async (t) => {
 
 test("fetch exceptions return network_error without exposing error details", async (t) => {
   const mock = stubFetch(t, {
-    networkFailures: new Set(["sgconnectsphere.redis.invalid"]),
+    networkFailures: new Set(["theprawnsplit.redis.invalid"]),
   });
   const response = await worker.fetch(manualRequest(), configuredEnv());
   const payload = await response.json();
-  const failed = payload.results.find((result) => result.name === "sgconnectsphere");
+  const failed = payload.results.find((result) => result.name === "theprawnsplit");
   const failedCalls = mock.calls.filter(
-    (call) => new URL(call.url).hostname === "sgconnectsphere.redis.invalid",
+    (call) => new URL(call.url).hostname === "theprawnsplit.redis.invalid",
   );
 
   assert.equal(failed.status, "network_error");
@@ -209,8 +198,7 @@ test("/ping rejects missing, incorrect, and unconfigured secrets before probing"
 
 test("no secret values appear in HTTP responses, logs, or Discord messages", async (t) => {
   const mock = stubFetch(t, {
-    writeFailures: new Map([["sgconnectsphere.redis.invalid", 503]]),
-    readFailures: new Map([["swiperboxd.redis.invalid", 502]]),
+    writeFailures: new Map([["theprawnsplit.redis.invalid", 503]]),
   });
   const logs = [];
   const errors = [];
@@ -230,8 +218,7 @@ test("no secret values appear in HTTP responses, logs, or Discord messages", asy
   await Promise.all(pending);
 
   assert.equal(mock.discordMessages.length, 1);
-  assert.match(mock.discordMessages[0], /sgconnectsphere/);
-  assert.match(mock.discordMessages[0], /swiperboxd/);
+  assert.match(mock.discordMessages[0], /theprawnsplit/);
   const output = JSON.stringify({
     manualBody,
     statusBody,
@@ -251,7 +238,6 @@ test("the root status page lists databases and does not trigger probes", async (
 
   assert.equal(response.status, 200);
   assert.match(response.headers.get("Content-Type"), /text\/html/);
-  assert.match(page, /sgconnectsphere/);
-  assert.match(page, /swiperboxd/);
+  assert.match(page, /theprawnsplit/);
   assert.equal(mock.calls.length, 0);
 });

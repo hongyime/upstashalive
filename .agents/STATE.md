@@ -1,5 +1,17 @@
 # STATE
 
+## 2026-10-13 - Database inventory corrected: theprawnsplit only
+
+- CORRECTION: the sgconnectsphere/swiperboxd database list came from GitHub
+  code search, not live usage. swiperboxd's rate_limiter.py is marked
+  "IMPLEMENTED BUT NOT WIRED" (not imported by app.py); sgConnectSphere2026's
+  Upstash transport is optional and paused. The only live Upstash Redis
+  database is theprawnsplit (used by theprawnsplit's api/relay.ts), which is
+  what Bryan sees in his Upstash console.
+- Reconfigured: DATABASES now holds only theprawnsplit with the plain
+  UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN pair; tests, README,
+  .env.example, and deploy-worker.sh updated to match. tsc + 8/8 tests pass.
+
 ## 2026-10-13 - Upstash keepalive Worker scaffold complete
 
 - Objective complete: TypeScript Cloudflare Worker for sgconnectsphere and

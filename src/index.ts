@@ -7,10 +7,8 @@
  */
 
 export interface Env {
-  UPSTASH_REDIS_REST_URL_SGCONNECTSPHERE?: string;
-  UPSTASH_REDIS_REST_TOKEN_SGCONNECTSPHERE?: string;
-  UPSTASH_REDIS_REST_URL_SWIPERBOXD?: string;
-  UPSTASH_REDIS_REST_TOKEN_SWIPERBOXD?: string;
+  UPSTASH_REDIS_REST_URL?: string;
+  UPSTASH_REDIS_REST_TOKEN?: string;
   PING_SECRET?: string;
   DISCORD_WEBHOOK_URL?: string;
 }
@@ -23,14 +21,9 @@ interface DatabaseConfig {
 
 const DATABASES: DatabaseConfig[] = [
   {
-    name: "sgconnectsphere",
-    urlEnv: "UPSTASH_REDIS_REST_URL_SGCONNECTSPHERE",
-    tokenEnv: "UPSTASH_REDIS_REST_TOKEN_SGCONNECTSPHERE",
-  },
-  {
-    name: "swiperboxd",
-    urlEnv: "UPSTASH_REDIS_REST_URL_SWIPERBOXD",
-    tokenEnv: "UPSTASH_REDIS_REST_TOKEN_SWIPERBOXD",
+    name: "theprawnsplit",
+    urlEnv: "UPSTASH_REDIS_REST_URL",
+    tokenEnv: "UPSTASH_REDIS_REST_TOKEN",
   },
 ];
 
