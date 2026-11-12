@@ -91,7 +91,13 @@ function stubFetch(t, options = {}) {
 
 test("each configured database receives SET then GET with its REST token", async (t) => {
   const mock = stubFetch(t);
-  const response = await worker.fetch(manualRequest(), configuredEnv());
+  const response = await worker.fetch(
+    manualRequest(),
+    configuredEnv({
+      PING_SECRET: " " + PING_SECRET + " ",
+      UPSTASH_REDIS_REST_TOKEN: " " + DATABASES[0].token + " ",
+    }),
+  );
   const payload = await response.json();
   const redisCalls = mock.calls.filter((call) => call.url !== WEBHOOK_URL);
 
@@ -193,6 +199,15 @@ test("/ping rejects missing, incorrect, and unconfigured secrets before probing"
   assert.equal(wrongSecret.status, 401);
   assert.equal(noSecret.status, 401);
   assert.equal(unconfigured.status, 503);
+  assert.equal(mock.calls.length, 0);
+});
+
+test("/health returns ok without external requests", async (t) => {
+  const mock = stubFetch(t);
+  const response = await worker.fetch(new Request("https://maintenance.invalid/health"), configuredEnv());
+
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "ok");
   assert.equal(mock.calls.length, 0);
 });
 

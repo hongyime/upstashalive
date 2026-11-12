@@ -9,3 +9,6 @@
   Bun-aware build job; this Worker uses the requested Node-only CI.
 - 2026-10-13: Verified the final Worker CI, TruffleHog, and LFS checks passed;
   the Bun fixture workflow skipped as intended for the Node-only project.
+- 2026-11-12: Hardened Worker probes by trimming configured auth values and
+  applying independent 10-second outbound request limits; removed unused
+  telemetry modules and Node compatibility mode.

@@ -61,7 +61,7 @@ async function getResult(response: Response): Promise<unknown> {
 async function pingDatabase(database: DatabaseConfig, env: Env): Promise<PingResult> {
   const startedAt = Date.now();
   const urlValue = env[database.urlEnv];
-  const token = env[database.tokenEnv];
+  const token = env[database.tokenEnv]?.trim();
 
   if (!urlValue?.trim() || !token?.trim()) {
     return {
@@ -85,7 +85,11 @@ async function pingDatabase(database: DatabaseConfig, env: Env): Promise<PingRes
 
   let writeResponse: Response;
   try {
-    writeResponse = await fetch(writeUrl, { method: "POST", headers });
+    writeResponse = await fetch(writeUrl, {
+      method: "POST",
+      headers,
+      signal: AbortSignal.timeout(10_000),
+    });
   } catch {
     return {
       name: database.name,
@@ -108,6 +112,7 @@ async function pingDatabase(database: DatabaseConfig, env: Env): Promise<PingRes
     readResponse = await fetch(baseUrl + "/get/" + PING_KEY, {
       method: "GET",
       headers,
+      signal: AbortSignal.timeout(10_000),
     });
   } catch {
     return {
@@ -162,6 +167,7 @@ async function notifyDiscord(env: Env, results: PingResult[]): Promise<void> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content }),
+      signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) {
       console.error(JSON.stringify({ event: "discord_delivery_failed", status: response.status }));
@@ -199,7 +205,7 @@ function renderStatusPage(): string {
     "  <ul>" + databaseRows + "</ul>",
     "</body>",
     "</html>",
-  ].join(String.fromCharCode(10));
+  ].join("\n");
 }
 
 async function secretMatches(candidate: string, expected: string): Promise<boolean> {
@@ -223,8 +229,8 @@ export default {
     const responseHeaders = { "Cache-Control": "no-store" };
 
     if (url.pathname === "/ping") {
-      const expected = env.PING_SECRET;
-      if (!expected?.trim()) {
+      const expected = env.PING_SECRET?.trim();
+      if (!expected) {
         return new Response("Manual probes are not configured", {
           status: 503,
           headers: responseHeaders,
