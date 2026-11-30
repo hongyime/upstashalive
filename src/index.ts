@@ -13,7 +13,7 @@ export interface Env {
   DISCORD_WEBHOOK_URL?: string;
 }
 
-interface DatabaseConfig {
+export interface DatabaseConfig {
   name: string;
   urlEnv: keyof Env;
   tokenEnv: keyof Env;
@@ -49,7 +49,7 @@ interface UpstashReply {
   result?: unknown;
 }
 
-async function getResult(response: Response): Promise<unknown> {
+export async function getResult(response: Response): Promise<unknown> {
   try {
     const payload = (await response.json()) as UpstashReply;
     return payload.result;
@@ -142,8 +142,8 @@ async function pingDatabase(database: DatabaseConfig, env: Env): Promise<PingRes
   };
 }
 
-async function pingAll(env: Env): Promise<PingResult[]> {
-  return Promise.all(DATABASES.map((database) => pingDatabase(database, env)));
+export async function pingAll(env: Env, databases: DatabaseConfig[] = DATABASES): Promise<PingResult[]> {
+  return Promise.all(databases.map((database) => pingDatabase(database, env)));
 }
 
 async function notifyDiscord(env: Env, results: PingResult[]): Promise<void> {
@@ -177,7 +177,7 @@ async function notifyDiscord(env: Env, results: PingResult[]): Promise<void> {
   }
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -198,11 +198,13 @@ function renderStatusPage(): string {
     "  <style>body{font:16px system-ui,sans-serif;max-width:42rem;margin:3rem auto;padding:0 1rem;color:#17212b}code{background:#f2f4f7;padding:.15rem .35rem;border-radius:.25rem}</style>",
     "</head>",
     "<body>",
-    "  <h1>upstashalive</h1>",
-    "  <p>Cloudflare Worker that writes and reads one short-lived keepalive key per configured Upstash Redis database.</p>",
-    "  <p>Daily schedule: 08:17 UTC. Manual probes require the <code>/ping</code> secret.</p>",
-    "  <h2>Databases</h2>",
-    "  <ul>" + databaseRows + "</ul>",
+    "  <main>",
+    "    <h1>upstashalive</h1>",
+    "    <p>Cloudflare Worker that writes and reads one short-lived keepalive key per configured Upstash Redis database.</p>",
+    "    <p>Daily schedule: 08:17 UTC. Manual probes require the <code>/ping</code> secret.</p>",
+    "    <h2>Databases</h2>",
+    "    <ul>" + databaseRows + "</ul>",
+    "  </main>",
     "</body>",
     "</html>",
   ].join("\n");

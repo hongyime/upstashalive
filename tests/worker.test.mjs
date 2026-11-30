@@ -256,3 +256,150 @@ test("the root status page lists databases and does not trigger probes", async (
   assert.match(page, /theprawnsplit/);
   assert.equal(mock.calls.length, 0);
 });
+
+test("invalid JSON from SET reports write_fail without reading", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (input, init = {}) => {
+    calls.push({ url: String(input), method: init.method ?? "GET" });
+    return new Response("not-json", { status: 200 });
+  });
+
+  const response = await worker.fetch(manualRequest(), configuredEnv());
+  const payload = await response.json();
+  const failed = payload.results.find((result) => result.name === "theprawnsplit");
+
+  assert.equal(failed.status, "write_fail");
+  assert.equal(failed.writeStatus, 200);
+  assert.deepEqual(calls.map((call) => call.method), ["POST"]);
+});
+
+test("non-OK SET result reports write_fail", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => {
+    return new Response(JSON.stringify({ result: "NOPE" }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+
+  const response = await worker.fetch(manualRequest(), configuredEnv());
+  const payload = await response.json();
+  const failed = payload.results.find((result) => result.name === "theprawnsplit");
+
+  assert.equal(failed.status, "write_fail");
+  assert.equal(failed.writeStatus, 200);
+});
+
+test("invalid JSON from GET reports read_fail after successful SET", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (input, init = {}) => {
+    const method = init.method ?? "GET";
+    calls.push({ url: String(input), method });
+    if (method === "POST") {
+      return new Response(JSON.stringify({ result: "OK" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return new Response("not-json", { status: 200 });
+  });
+
+  const response = await worker.fetch(manualRequest(), configuredEnv());
+  const payload = await response.json();
+  const failed = payload.results.find((result) => result.name === "theprawnsplit");
+
+  assert.equal(failed.status, "read_fail");
+  assert.equal(failed.readStatus, 200);
+  assert.deepEqual(calls.map((call) => call.method), ["POST", "GET"]);
+});
+
+test("read timeout reports network_error after successful SET without secret leakage", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (input, init = {}) => {
+    const method = init.method ?? "GET";
+    calls.push({ url: String(input), method });
+    if (method === "POST") {
+      return new Response(JSON.stringify({ result: "OK" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    throw new DOMException("timeout", "TimeoutError");
+  });
+
+  const response = await worker.fetch(manualRequest(), configuredEnv());
+  const payload = await response.json();
+  const failed = payload.results.find((result) => result.name === "theprawnsplit");
+  const output = JSON.stringify(payload);
+
+  assert.equal(failed.status, "network_error");
+  assert.equal(failed.writeStatus, 200);
+  assert.deepEqual(calls.map((call) => call.method), ["POST", "GET"]);
+  for (const secret of SECRET_VALUES) {
+    assert.equal(output.includes(secret), false, "secret value leaked");
+  }
+});
+
+test("Discord delivery failure does not leak secrets", async (t) => {
+  const logs = [];
+  const errors = [];
+  t.mock.method(console, "log", (...args) => logs.push(args.join(" ")));
+  t.mock.method(console, "error", (...args) => errors.push(args.join(" ")));
+
+  let discordAttempts = 0;
+  t.mock.method(globalThis, "fetch", async (input, init = {}) => {
+    const requestUrl = String(input);
+    if (requestUrl === WEBHOOK_URL) {
+      discordAttempts += 1;
+      throw new Error(SECRET_VALUES.join(" "));
+    }
+    const method = init.method ?? "GET";
+    if (method === "POST") {
+      return new Response(SECRET_VALUES.join(" "), { status: 503 });
+    }
+    return new Response(JSON.stringify({ result: null }), { status: 200 });
+  });
+
+  const pending = [];
+  await worker.scheduled(
+    { cron: "17 8 * * *", scheduledTime: Date.now() },
+    configuredEnv(),
+    { waitUntil: (promise) => pending.push(promise) },
+  );
+  await Promise.all(pending);
+
+  assert.equal(discordAttempts, 1);
+  const output = JSON.stringify({ logs, errors });
+  for (const secret of SECRET_VALUES) {
+    assert.equal(output.includes(secret), false, "secret value leaked");
+  }
+});
+
+test("trailing slashes on UPSTASH_REDIS_REST_URL are trimmed", async (t) => {
+  const mock = stubFetch(t);
+  const response = await worker.fetch(
+    manualRequest(),
+    configuredEnv({ UPSTASH_REDIS_REST_URL: DATABASES[0].url + "///" }),
+  );
+  await response.json();
+
+  const redisCalls = mock.calls.filter((call) => call.url !== WEBHOOK_URL);
+  assert.equal(redisCalls.length, 2);
+  assert.doesNotMatch(new URL(redisCalls[0].url).pathname, /^\/\//);
+  assert.match(redisCalls[0].url, /^https:\/\/theprawnsplit\.redis\.invalid\/set\//);
+  assert.match(redisCalls[1].url, /^https:\/\/theprawnsplit\.redis\.invalid\/get\//);
+});
+
+test("PING_SECRET is trimmed but provided secret must match exactly", async (t) => {
+  const mock = stubFetch(t);
+
+  const trimmedConfigured = await worker.fetch(
+    manualRequest(),
+    configuredEnv({ PING_SECRET: " " + PING_SECRET + " " }),
+  );
+  assert.equal(trimmedConfigured.status, 200);
+  await trimmedConfigured.json();
+
+  const paddedProvided = await worker.fetch(manualRequest(" " + PING_SECRET + " "), configuredEnv());
+  assert.equal(paddedProvided.status, 401);
+  assert.equal(mock.calls.length, 2); // only the two calls from the successful trimmed-secret case
+});
