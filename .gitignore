@@ -10,6 +10,9 @@ dist/
 build/
 .next/
 coverage/
+reports/
+test-results/
+playwright-report/
 __pycache__/
 .pytest_cache/
 
