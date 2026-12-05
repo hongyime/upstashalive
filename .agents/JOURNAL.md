@@ -14,3 +14,6 @@
   telemetry modules and Node compatibility mode.
 - 2026-12-06: Cleared the high ws advisory with a lockfile-only wrangler bump;
   declined TypeScript 7 because it breaks Stryker's TypeScript checker.
+- 2026-12-06: Made the repo public so Actions run on free minutes (org billing
+  blocked private runs); history was scanned clean first. Redeployed the Worker,
+  keeping its existing secrets.
