@@ -31,6 +31,9 @@
 - Rejected TypeScript 7 (PR #6): typecheck/tests pass but Stryker's TS checker
   crashes (`ts.parseConfigFileTextToJson is not a function`). Stay on 5.9.x until
   Stryker supports TS 7.
+- Applied Dependabot action bumps (#4,#7,#8,#9,#10) directly on main, plus
+  `codeql-action/init` to the same v4.39.5 SHA so CodeQL sub-actions match;
+  PRs closed as superseded, #6 (TS 7) closed as declined.
 - Verified: typecheck, `npm test` 35/35, build, smoke, visual+a11y 1/1,
   mutation 81.18%, `npm audit --audit-level=high` clean.
 
