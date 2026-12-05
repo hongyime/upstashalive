@@ -40,9 +40,13 @@
 ### Waiting on Bryan
 - GitHub Actions jobs do not start: account billing/spending-limit failure on
   the owning account. CI, Semgrep, Bandit, Heartbeat all fail for this reason.
-- `.env` still absent: real Upstash integration test and real deploy + smoke
-  need `UPSTASH_TEST_REST_*` and production secrets (see opencode walkthrough).
-  Wrangler is already logged in.
+- Deployed 2026-12-06 with plain `wrangler deploy` (existing Worker secrets
+  kept; previous live version was 2026-10-13). Post-deploy smoke on the
+  workers.dev URL passed; `/ping` without secret returns 401.
+- Repo is PRIVATE (hongyime org), so Actions consume paid minutes; history
+  scanned clean of secrets if it is ever made public.
+- No Upstash credentials exist locally: real integration test still needs a
+  disposable DB's `UPSTASH_TEST_REST_*` in a gitignored `.env`.
 - k6 not installed; `npm run test:load` unverified.
 - Upstream (sourcerepo, not this repo): Scorecard fails on private repos
   ("Resource not accessible by integration"); sync removed the npm Dependabot entry.
