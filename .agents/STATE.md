@@ -22,3 +22,24 @@
   Discord passed), `npm run test:visual`, `npm run test:mutation` (81.18%),
   `npm audit --audit-level=high`. Not verified: real Upstash integration
   (skipped without `UPSTASH_TEST_REST_*`), k6 (`k6` not installed), real deploy.
+
+## 2026-12-06 - Follow-up sweep (Claude Code)
+
+- Fixed high `ws` advisory (GHSA-37g9-w4hg-h9qr) via `npm audit fix`
+  (wrangler 4.171.0 / ws 8.23.1, lockfile only). Remaining moderate:
+  `minimatch` via Stryker; only fix is a breaking Stryker downgrade, so it is accepted.
+- Rejected TypeScript 7 (PR #6): typecheck/tests pass but Stryker's TS checker
+  crashes (`ts.parseConfigFileTextToJson is not a function`). Stay on 5.9.x until
+  Stryker supports TS 7.
+- Verified: typecheck, `npm test` 35/35, build, smoke, visual+a11y 1/1,
+  mutation 81.18%, `npm audit --audit-level=high` clean.
+
+### Waiting on Bryan
+- GitHub Actions jobs do not start: account billing/spending-limit failure on
+  the owning account. CI, Semgrep, Bandit, Heartbeat all fail for this reason.
+- `.env` still absent: real Upstash integration test and real deploy + smoke
+  need `UPSTASH_TEST_REST_*` and production secrets (see opencode walkthrough).
+  Wrangler is already logged in.
+- k6 not installed; `npm run test:load` unverified.
+- Upstream (sourcerepo, not this repo): Scorecard fails on private repos
+  ("Resource not accessible by integration"); sync removed the npm Dependabot entry.

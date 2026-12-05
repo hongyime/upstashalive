@@ -12,3 +12,5 @@
 - 2026-11-12: Hardened Worker probes by trimming configured auth values and
   applying independent 10-second outbound request limits; removed unused
   telemetry modules and Node compatibility mode.
+- 2026-12-06: Cleared the high ws advisory with a lockfile-only wrangler bump;
+  declined TypeScript 7 because it breaks Stryker's TypeScript checker.
