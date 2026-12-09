@@ -17,3 +17,10 @@
 - 2026-12-06: Made the repo public so Actions run on free minutes (org billing
   blocked private runs); history was scanned clean first. Redeployed the Worker,
   keeping its existing secrets.
+- 2026-12-09: Removed `visibility: private` for upstashalive from sourcerepo
+  `repos.yml` (sourcerepo `a091b20`): its daily settings sync had reverted the
+  Dec 6 public switch every run. Re-made the repo public; sync no longer
+  touches its visibility.
+- 2026-12-09: Applied Dependabot #11-#14 action bumps directly on main
+  (tag-verified SHAs); installed k6 v2.4.0 locally and verified
+  `npm run test:load` passes against local `wrangler dev` only.

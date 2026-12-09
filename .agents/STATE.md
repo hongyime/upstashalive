@@ -48,3 +48,24 @@
   disposable DB's `UPSTASH_TEST_REST_*` in a gitignored `.env`.
 - k6 not installed; `npm run test:load` unverified.
 - Upstream (sourcerepo, not this repo): sync removed the npm Dependabot entry.
+
+## 2026-12-09 - Public durably, Dependabot #11-#14, k6 (supersedes Dec 6 waiting list)
+
+- Root cause of the Dec 6 public switch reverting: sourcerepo `repos.yml`
+  had `visibility: private` for upstashalive, and its daily settings sync
+  (09:00 UTC) re-applied it every run (hence the Dec 7 Bandit SARIF-upload
+  failure on an otherwise passing scan). Removed that line in sourcerepo
+  (`a091b20`; repos are public by default there) and re-made this repo
+  public via API. Verified PUBLIC.
+- Applied Dependabot #11-#14 directly on main (setup-node v7.2.0,
+  scorecard-action v2.6.0, setup-python v7.1.0, dependency-review-action
+  v5.0.1; each pinned SHA verified against its release tag); PRs closed
+  as superseded.
+- Installed k6 v2.4.0 to `~/.local/bin` (release checksum verified).
+  `npm run test:load` against local `wrangler dev` passed: 6318 checks
+  at 100%, p95 ~40ms, thresholds met. Local target only, never production.
+- Created gitignored `.env` skeleton (mode 600, `UPSTASH_TEST_REST_*`
+  empty) for a disposable test DB. Values are pasted locally by Bryan,
+  never via chat; real Upstash integration test still pending that.
+- Verified: typecheck, `npm test` 35/35, build, smoke,
+  `npm audit --audit-level=high` clean.
