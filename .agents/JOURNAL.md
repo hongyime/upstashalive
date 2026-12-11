@@ -36,3 +36,8 @@
 - 2026-12-11: Deployed Option B (`6119bd9`, version `e187b596-…`) via plain
   `wrangler deploy`, keeping existing secrets; discovery inactive until
   account keys are set. Live smoke passed post-deploy.
+- 2026-12-11: Registered the second account's database as `just-jay` via an
+  env-scanned static pair (Worker now discovers suffixed REST pairs from
+  env; no per-project code). Deployed (`3e8499bf-…`), live root lists both
+  databases. Account-2 discovery still needs its account email (API-key-only
+  Management auth returns 401).

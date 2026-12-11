@@ -48,6 +48,7 @@ emails/API keys, and Developer API responses are never returned or logged.
 | Database | REST URL secret | REST token secret |
 | --- | --- | --- |
 | theprawnsplit | UPSTASH_REDIS_REST_URL | UPSTASH_REDIS_REST_TOKEN |
+| just-jay | UPSTASH_REDIS_REST_URL_JUST_JAY | UPSTASH_REDIS_REST_TOKEN_JUST_JAY |
 
 | Other secret | Purpose |
 | --- | --- |
@@ -117,16 +118,21 @@ database, so accounts — not databases — are the unit that changes.
 
 ## Add a database
 
-1. Add its name and matching URL/token environment-variable names to the
-   DATABASES array and Env interface in src/index.ts.
-2. Provide UPSTASH_REDIS_REST_URL_<NAME> and
-   UPSTASH_REDIS_REST_TOKEN_<NAME> in the deployment environment (the first
-   database uses the un-suffixed UPSTASH_REDIS_REST_URL /
-   UPSTASH_REDIS_REST_TOKEN). The deploy script discovers variables with
-   these names and prefixes.
-3. Add empty entries to .env.example and document the database in the table
-   above.
-4. Add or update a test fixture and run the checks listed above.
+Preferred, no code change: set a suffixed secret pair in the deployment
+environment — UPSTASH_REDIS_REST_URL_<LABEL> and
+UPSTASH_REDIS_REST_TOKEN_<LABEL>, where <LABEL> is uppercase letters, digits,
+or underscores. The Worker scans its environment for these pairs at runtime
+and reports the database under the label lowercased with hyphens (for
+example JUST_JAY is reported as just-jay, which is how the just-jay database
+above is registered). The deploy script discovers variables with these names
+and prefixes, so setting the secrets is the whole registration; add empty
+entries to .env.example and a row to the table above to document it.
+
+Alternatively, the first database uses the un-suffixed
+UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN pair, whose name comes from
+the DATABASES array in src/index.ts. Account discovery (above) takes
+precedence automatically: a discovered database whose REST URL matches a
+static entry is pinged once under the static name.
 
 Static entries remain the fallback when discovery is not configured or
 fails, and are the way to cover an account whose Developer API response

@@ -125,3 +125,25 @@
 - Activation next step is Bryan's: Read/Write Developer API key per native
   account -> set the secret pair -> one manual /ping to confirm discovered
   names report ok.
+
+## 2026-12-11 - Second database registered (just-jay, static env-scan)
+
+- The second account's database is registered as `just-jay` via a suffixed
+  static secret pair (`UPSTASH_REDIS_REST_URL_JUST_JAY` /
+  `_TOKEN_JUST_JAY`), set at owner direction (values never recorded in
+  this repo). The Worker now also scans env for such suffixed pairs at
+  runtime, so future projects need only secrets, no code change; the label
+  is derived from the suffix (rename = change suffix).
+- Verified with the supplied REST credentials directly (SET OK, GET match)
+  before registering, then deployed (version `3e8499bf-…`): live smoke
+  passed and the root page lists both `theprawnsplit` and `just-jay`. The
+  theprawnsplit Worker REST secrets were likewise refreshed at owner
+  direction earlier the same day (values not recorded).
+- Account-2 discovery is not enabled yet: the Management API rejects
+  API-key-only auth (401 for empty-user, key-as-user, and Bearer variants);
+  it needs the account email paired with the key. Once set as
+  `UPSTASH_ACCOUNT_*` secrets, discovery dedupes by REST URL against this
+  static entry, and the static pair can then be dropped.
+- Verified: typecheck, `npm test` 46/46 (2 new env-scan tests), build,
+  smoke. Mutation/visual not re-run for this change (static-scan branches
+  covered by the new tests).

@@ -17,6 +17,8 @@
 export interface Env {
   UPSTASH_REDIS_REST_URL?: string;
   UPSTASH_REDIS_REST_TOKEN?: string;
+  UPSTASH_REDIS_REST_URL_JUST_JAY?: string;
+  UPSTASH_REDIS_REST_TOKEN_JUST_JAY?: string;
   PING_SECRET?: string;
   DISCORD_WEBHOOK_URL?: string;
   [key: string]: string | undefined;
@@ -71,6 +73,33 @@ interface PingTarget {
   name: string;
   url: string;
   token: string;
+}
+
+const STATIC_URL_PATTERN = /^UPSTASH_REDIS_REST_URL_([A-Z][A-Z0-9_]*)$/;
+const STATIC_TOKEN_PATTERN = /^UPSTASH_REDIS_REST_TOKEN_([A-Z][A-Z0-9_]*)$/;
+
+export function discoverStaticDatabases(
+  env: Env,
+  known: DatabaseConfig[] = DATABASES,
+): DatabaseConfig[] {
+  const knownEnvNames = new Set(known.flatMap((database) => [database.urlEnv, database.tokenEnv]));
+  const suffixes = new Set<string>();
+  for (const key of Object.keys(env)) {
+    const match = STATIC_URL_PATTERN.exec(key) ?? STATIC_TOKEN_PATTERN.exec(key);
+    if (match) suffixes.add(match[1]);
+  }
+  return [...suffixes]
+    .sort((a, b) => a.localeCompare(b))
+    .filter(
+      (suffix) =>
+        !knownEnvNames.has(`UPSTASH_REDIS_REST_URL_${suffix}`) &&
+        !knownEnvNames.has(`UPSTASH_REDIS_REST_TOKEN_${suffix}`),
+    )
+    .map((suffix) => ({
+      name: suffix.toLowerCase().replace(/_/g, "-"),
+      urlEnv: `UPSTASH_REDIS_REST_URL_${suffix}`,
+      tokenEnv: `UPSTASH_REDIS_REST_TOKEN_${suffix}`,
+    }));
 }
 
 const MANAGEMENT_DATABASES_URL = "https://api.upstash.com/v2/redis/databases";
@@ -240,7 +269,8 @@ export async function resolveTargets(
   const staticTargets: PingTarget[] = [];
   const staticUrls = new Set<string>();
 
-  for (const database of databases) {
+  const effectiveDatabases = [...databases, ...discoverStaticDatabases(env, databases)];
+  for (const database of effectiveDatabases) {
     const url = env[database.urlEnv]?.trim().replace(/\/+$/, "");
     const token = env[database.tokenEnv]?.trim();
     if (!url || !token) {
@@ -360,8 +390,14 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function renderStatusPage(): string {
-  const databaseRows = DATABASES.map((database) => "<li>" + escapeHtml(database.name) + "</li>").join("");
+function renderStatusPage(env: Env = {}): string {
+  const names = [
+    ...new Set([
+      ...DATABASES.map((database) => database.name),
+      ...discoverStaticDatabases(env).map((database) => database.name),
+    ]),
+  ];
+  const databaseRows = names.map((name) => "<li>" + escapeHtml(name) + "</li>").join("");
   return [
     "<!doctype html>",
     '<html lang="en">',
@@ -433,7 +469,7 @@ export default {
       });
     }
 
-    return new Response(renderStatusPage(), {
+    return new Response(renderStatusPage(env), {
       headers: { ...responseHeaders, "Content-Type": "text/html; charset=utf-8" },
     });
   },

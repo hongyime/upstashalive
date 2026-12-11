@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { discoverAccounts, pingAll, restUrlFromEndpoint } from "../src/index.ts";
+import { discoverAccounts, discoverStaticDatabases, pingAll, restUrlFromEndpoint } from "../src/index.ts";
 
 const MANAGEMENT_URL = "https://api.upstash.com/v2/redis/databases";
 const STATIC_URL = "https://static-db.upstash.io";
@@ -239,4 +239,63 @@ test("account with no active databases reports skipped_no_config", async (t) => 
       ["account:main", "skipped_no_config"],
     ],
   );
+});
+
+test("discoverStaticDatabases finds suffixed pairs and skips known entries", () => {
+  const env = {
+    UPSTASH_REDIS_REST_URL: "https://main.invalid",
+    UPSTASH_REDIS_REST_TOKEN: "t0",
+    UPSTASH_REDIS_REST_URL_JUST_JAY: "https://just-jay.invalid",
+    UPSTASH_REDIS_REST_TOKEN_JUST_JAY: "t1",
+    UPSTASH_REDIS_REST_URL_PARTIAL: "https://partial.invalid",
+  };
+  assert.deepEqual(discoverStaticDatabases(env), [
+    {
+      name: "just-jay",
+      urlEnv: "UPSTASH_REDIS_REST_URL_JUST_JAY",
+      tokenEnv: "UPSTASH_REDIS_REST_TOKEN_JUST_JAY",
+    },
+    {
+      name: "partial",
+      urlEnv: "UPSTASH_REDIS_REST_URL_PARTIAL",
+      tokenEnv: "UPSTASH_REDIS_REST_TOKEN_PARTIAL",
+    },
+  ]);
+  assert.deepEqual(
+    discoverStaticDatabases(
+      env,
+      [{ name: "just-jay", urlEnv: "UPSTASH_REDIS_REST_URL_JUST_JAY", tokenEnv: "UPSTASH_REDIS_REST_TOKEN_JUST_JAY" }],
+    ),
+    [
+      {
+        name: "partial",
+        urlEnv: "UPSTASH_REDIS_REST_URL_PARTIAL",
+        tokenEnv: "UPSTASH_REDIS_REST_TOKEN_PARTIAL",
+      },
+    ],
+  );
+});
+
+test("pingAll registers an env-scanned static pair without any code entry", async (t) => {
+  const { calls } = installMocks(t, () => {
+    throw new Error("management must not be called");
+  });
+  const results = await pingAll({
+    UPSTASH_REDIS_REST_URL: STATIC_URL,
+    UPSTASH_REDIS_REST_TOKEN: STATIC_TOKEN,
+    UPSTASH_REDIS_REST_URL_JUST_JAY: "https://just-jay.redis.invalid",
+    UPSTASH_REDIS_REST_TOKEN_JUST_JAY: "synthetic-just-jay-token",
+  });
+  assert.deepEqual(
+    results.map((r) => [r.name, r.status]),
+    [
+      ["theprawnsplit", "ok"],
+      ["just-jay", "ok"],
+    ],
+  );
+  const justJayPost = calls.find(
+    (c) => c.method === "POST" && c.url.startsWith("https://just-jay.redis.invalid/"),
+  );
+  assert.equal(justJayPost.headers.get("Authorization"), "Bearer synthetic-just-jay-token");
+  assert.equal(calls.some((c) => c.url === MANAGEMENT_URL), false);
 });
