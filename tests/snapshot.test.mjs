@@ -19,29 +19,7 @@ test("regression snapshot: root status page output", async (t) => {
   const response = await worker.fetch(new Request("https://worker.invalid/"), env());
   const html = await response.text();
 
-  assert.equal(
-    html,
-    [
-      "<!doctype html>",
-      '<html lang="en">',
-      "<head>",
-      '  <meta charset="utf-8">',
-      '  <meta name="viewport" content="width=device-width, initial-scale=1">',
-      "  <title>upstashalive</title>",
-      '  <style>body{font:16px system-ui,sans-serif;max-width:42rem;margin:3rem auto;padding:0 1rem;color:#17212b}code{background:#f2f4f7;padding:.15rem .35rem;border-radius:.25rem}</style>',
-      "</head>",
-      "<body>",
-      "  <main>",
-      "    <h1>upstashalive</h1>",
-      "    <p>Cloudflare Worker that writes and reads one short-lived keepalive key per configured Upstash Redis database.</p>",
-      "    <p>Daily schedule: 08:17 UTC. Manual probes require the <code>/ping</code> secret.</p>",
-      "    <h2>Databases</h2>",
-      "    <ul><li>theprawnsplit</li></ul>",
-      "  </main>",
-      "</body>",
-      "</html>",
-    ].join("\n"),
-  );
+  t.assert.snapshot(html);
 });
 
 test("regression snapshot: /ping JSON sans volatile fields", async (t) => {
@@ -74,9 +52,7 @@ test("regression snapshot: /ping JSON sans volatile fields", async (t) => {
       readStatus: r.readStatus,
     })),
   };
-  assert.deepEqual(sanitized, {
-    results: [{ name: "theprawnsplit", status: "ok", writeStatus: 200, readStatus: 200 }],
-  });
+  t.assert.snapshot(sanitized);
 });
 
 test("regression snapshot: scheduled logs and Discord content sans volatile fields", async (t) => {
@@ -123,14 +99,7 @@ test("regression snapshot: scheduled logs and Discord content sans volatile fiel
     };
   });
 
-  assert.deepEqual(parsedLogs, [
-    { event: "scheduled_run", cron: "17 8 * * *" },
-    { event: "database_ping", database: "theprawnsplit", status: "read_fail", writeStatus: 200, readStatus: 200 },
-  ]);
-  assert.deepEqual(errors, []);
-  assert.deepEqual(discord, [
-    "**upstashalive** reported non-OK databases:\n❌ theprawnsplit — read_fail (write=200 read=200)",
-  ]);
+  t.assert.snapshot({ logs: parsedLogs, errors, discord });
   const output = JSON.stringify({ logs, errors, discord });
   for (const secret of [PING_SECRET, DB_URL, DB_TOKEN, "https://discord.invalid/webhook-synthetic"]) {
     assert.equal(output.includes(secret), false, "secret leaked");
