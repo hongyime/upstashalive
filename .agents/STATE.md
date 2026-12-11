@@ -69,3 +69,15 @@
   never via chat; real Upstash integration test still pending that.
 - Verified: typecheck, `npm test` 35/35, build, smoke,
   `npm audit --audit-level=high` clean.
+
+## 2026-12-11 - Remaining checks closed out
+
+- Dispatched Bandit / OSSF Scorecard (new v2.6.0 pin) / Semgrep runs on
+  `a74e701` all completed successfully on the now-public repo (conclusions
+  read from the public run pages while the API was rate-limited).
+- Visual + a11y rerun passed (1/1) after `npm ci` and
+  `npx playwright install chromium` (local `node_modules` and the browser
+  binary were missing).
+- Mutation rerun exited 0 at 95.88% (62 killed, 101 timeout, 7 survived,
+  53 no-cov). This differs from the Dec 6 baseline (81.18%): the gap is
+  timeouts, not newly killed survivors. `src/` unchanged.

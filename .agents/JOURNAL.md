@@ -24,3 +24,7 @@
 - 2026-12-09: Applied Dependabot #11-#14 action bumps directly on main
   (tag-verified SHAs); installed k6 v2.4.0 locally and verified
   `npm run test:load` passes against local `wrangler dev` only.
+- 2026-12-11: Closed out the skipped checks: Bandit/Scorecard/Semgrep on
+  `a74e701` green on the public repo; visual+a11y 1/1 after `npm ci` +
+  Playwright chromium install; mutation exit 0 at 95.88% (timeout-driven
+  difference from the 81.18% Dec 6 baseline).
