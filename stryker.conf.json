@@ -1,13 +1,13 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "packageManager": "npm",
-  "testRunner": "command",
-  "commandRunner": {
-    "command": "npm test"
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.config.mjs"
   },
-  "checkers": ["typescript"],
-  "tsconfigFile": "tsconfig.json",
   "mutate": ["src/index.ts"],
+  "coverageAnalysis": "off",
+  "concurrency": 4,
   "reporters": ["html", "clear-text", "progress"],
   "ignorePatterns": ["dist", "node_modules", ".wrangler"],
   "thresholds": {

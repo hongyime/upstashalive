@@ -1,0 +1,58 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`regression snapshot: /ping JSON sans volatile fields 1`] = `
+{
+  "results": [
+    {
+      "name": "theprawnsplit",
+      "readStatus": 200,
+      "status": "ok",
+      "writeStatus": 200,
+    },
+  ],
+}
+`;
+
+exports[`regression snapshot: root status page output 1`] = `
+"<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>upstashalive</title>
+  <style>body{font:16px system-ui,sans-serif;max-width:42rem;margin:3rem auto;padding:0 1rem;color:#17212b}code{background:#f2f4f7;padding:.15rem .35rem;border-radius:.25rem}</style>
+</head>
+<body>
+  <main>
+    <h1>upstashalive</h1>
+    <p>Cloudflare Worker that writes and reads one short-lived keepalive key per configured Upstash Redis database.</p>
+    <p>Daily schedule: 08:17 UTC. Manual probes require the <code>/ping</code> secret.</p>
+    <h2>Databases</h2>
+    <ul><li>theprawnsplit</li></ul>
+  </main>
+</body>
+</html>"
+`;
+
+exports[`regression snapshot: scheduled logs and Discord content sans volatile fields 1`] = `
+{
+  "discord": [
+    "**upstashalive** reported non-OK databases:
+❌ theprawnsplit — read_fail (write=200 read=200)",
+  ],
+  "errors": [],
+  "logs": [
+    {
+      "cron": "17 8 * * *",
+      "event": "scheduled_run",
+    },
+    {
+      "database": "theprawnsplit",
+      "event": "database_ping",
+      "readStatus": 200,
+      "status": "read_fail",
+      "writeStatus": 200,
+    },
+  ],
+}
+`;
