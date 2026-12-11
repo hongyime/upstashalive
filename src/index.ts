@@ -17,8 +17,8 @@
 export interface Env {
   UPSTASH_REDIS_REST_URL?: string;
   UPSTASH_REDIS_REST_TOKEN?: string;
-  UPSTASH_REDIS_REST_URL_JUST_JAY?: string;
-  UPSTASH_REDIS_REST_TOKEN_JUST_JAY?: string;
+  UPSTASH_REDIS_REST_URL_SGCONNECTSPHERE?: string;
+  UPSTASH_REDIS_REST_TOKEN_SGCONNECTSPHERE?: string;
   PING_SECRET?: string;
   DISCORD_WEBHOOK_URL?: string;
   [key: string]: string | undefined;

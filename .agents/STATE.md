@@ -147,3 +147,19 @@
 - Verified: typecheck, `npm test` 46/46 (2 new env-scan tests), build,
   smoke. Mutation/visual not re-run for this change (static-scan branches
   covered by the new tests).
+
+## 2026-12-11 - Account-2 discovery enabled; static pair renamed
+
+- Paired the second account's Developer API key with its account email
+  (values never recorded here; the Gmail-paired first key is not yet
+  supplied). Management API list verified live: one active database,
+  real name `sgconnectsphere`, REST token present — also confirming the
+  endpoint field can be a full `*.upstash.io` host, which
+  `restUrlFromEndpoint` already normalises.
+- Set `UPSTASH_ACCOUNT_SECOND_EMAIL` / `_API_KEY` Worker secrets, so
+  discovery now lists account 2 every run; its database dedupes by REST
+  URL against the static pair (pinged once, under the static name).
+- Renamed the static pair `JUST_JAY` -> `SGCONNECTSPHERE` to match the
+  real database name (old pair secrets deleted, new pair set, code/docs
+  updated). Account-1 discovery still needs its Developer API key value
+  paired with the Gmail account email.

@@ -41,3 +41,7 @@
   env; no per-project code). Deployed (`3e8499bf-…`), live root lists both
   databases. Account-2 discovery still needs its account email (API-key-only
   Management auth returns 401).
+- 2026-12-11: Enabled account-2 discovery (key paired with its iCloud
+  account email; values unrecorded): list verified one active database,
+  real name `sgconnectsphere`, and the static pair was renamed from the
+  placeholder `JUST_JAY` to `SGCONNECTSPHERE` (dedupe by REST URL).

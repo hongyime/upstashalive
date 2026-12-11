@@ -48,7 +48,7 @@ emails/API keys, and Developer API responses are never returned or logged.
 | Database | REST URL secret | REST token secret |
 | --- | --- | --- |
 | theprawnsplit | UPSTASH_REDIS_REST_URL | UPSTASH_REDIS_REST_TOKEN |
-| just-jay | UPSTASH_REDIS_REST_URL_JUST_JAY | UPSTASH_REDIS_REST_TOKEN_JUST_JAY |
+| sgconnectsphere | UPSTASH_REDIS_REST_URL_SGCONNECTSPHERE | UPSTASH_REDIS_REST_TOKEN_SGCONNECTSPHERE |
 
 | Other secret | Purpose |
 | --- | --- |
@@ -123,8 +123,8 @@ environment — UPSTASH_REDIS_REST_URL_<LABEL> and
 UPSTASH_REDIS_REST_TOKEN_<LABEL>, where <LABEL> is uppercase letters, digits,
 or underscores. The Worker scans its environment for these pairs at runtime
 and reports the database under the label lowercased with hyphens (for
-example JUST_JAY is reported as just-jay, which is how the just-jay database
-above is registered). The deploy script discovers variables with these names
+example SGCONNECTSPHERE is reported as sgconnectsphere, which is how that
+database above is registered). The deploy script discovers variables with these names
 and prefixes, so setting the secrets is the whole registration; add empty
 entries to .env.example and a row to the table above to document it.
 
