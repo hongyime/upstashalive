@@ -45,3 +45,6 @@
   account email; values unrecorded): list verified one active database,
   real name `sgconnectsphere`, and the static pair was renamed from the
   placeholder `JUST_JAY` to `SGCONNECTSPHERE` (dedupe by REST URL).
+- 2026-12-11: Enabled account-1 discovery MAIN (Gmail-paired key supplied
+  by owner, values unrecorded; list verified `theprawnsplit` active).
+  Both accounts now run discovery with static fallback, deduped by URL.

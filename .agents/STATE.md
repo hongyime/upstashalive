@@ -163,3 +163,14 @@
   real database name (old pair secrets deleted, new pair set, code/docs
   updated). Account-1 discovery still needs its Developer API key value
   paired with the Gmail account email.
+
+## 2026-12-11 - Account-1 discovery enabled (both accounts complete)
+
+- Owner supplied the Gmail account's Developer API key (value never
+  recorded here). Management list verified live: `theprawnsplit` active,
+  REST token present, endpoint matching the static REST URL.
+- Set `UPSTASH_ACCOUNT_MAIN_EMAIL` / `_API_KEY` Worker secrets; discovery
+  dedupes this database against the static main pair by REST URL. Both
+  accounts are now discovery + static-fallback. Live root lists each
+  database name once; smoke and unauthenticated `/ping` (401) pass. The
+  next 08:17 UTC cron exercises both paths end to end.
