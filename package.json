@@ -8,7 +8,7 @@
     "deploy": "wrangler deploy",
     "tail": "wrangler tail",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/worker.test.mjs tests/contract.test.mjs tests/snapshot.test.mjs tests/property.test.mjs tests/scheduled.test.mjs",
+    "test": "node --test tests/worker.test.mjs tests/contract.test.mjs tests/snapshot.test.mjs tests/property.test.mjs tests/scheduled.test.mjs tests/discovery.test.mjs",
     "test:integration": "node --test tests/upstash.integration.test.mjs",
     "test:visual": "playwright test",
     "test:mutation": "stryker run",

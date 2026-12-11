@@ -28,3 +28,8 @@
   `a74e701` green on the public repo; visual+a11y 1/1 after `npm ci` +
   Playwright chromium install; mutation exit 0 at 95.88% (timeout-driven
   difference from the 81.18% Dec 6 baseline).
+- 2026-12-11: Implemented Option B account discovery (supabasealive-pattern,
+  env-scanned `UPSTASH_ACCOUNT_*` pairs, active-only, static fallback,
+  management responses never logged). Not deployed and not yet live-verified
+  (no Developer API credentials locally); suite 44/44, visual 1/1,
+  mutation exit 0 at 75.56%.

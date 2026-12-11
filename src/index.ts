@@ -4,6 +4,14 @@
  * Runs daily at 08:17 UTC. Each configured database receives a real SET and
  * matching GET through the Upstash REST API. The SET value expires after seven
  * days, keeping the maintenance keyspace small.
+ *
+ * Databases come from the static DATABASES registry, plus optional account
+ * discovery: each UPSTASH_ACCOUNT_<LABEL>_EMAIL / _API_KEY secret pair lists
+ * that account's databases via the Upstash Developer API and pings the active
+ * ones. Discovery failures never block the static fallback, and management
+ * responses (which contain tokens) are never logged or returned. A free
+ * Upstash account holds only one database, so discovery is what lets many
+ * free accounts be kept alive without a code change per database.
  */
 
 export interface Env {
@@ -11,6 +19,7 @@ export interface Env {
   UPSTASH_REDIS_REST_TOKEN?: string;
   PING_SECRET?: string;
   DISCORD_WEBHOOK_URL?: string;
+  [key: string]: string | undefined;
 }
 
 export interface DatabaseConfig {
@@ -58,20 +67,96 @@ export async function getResult(response: Response): Promise<unknown> {
   }
 }
 
-async function pingDatabase(database: DatabaseConfig, env: Env): Promise<PingResult> {
-  const startedAt = Date.now();
-  const urlValue = env[database.urlEnv];
-  const token = env[database.tokenEnv]?.trim();
+interface PingTarget {
+  name: string;
+  url: string;
+  token: string;
+}
 
-  if (!urlValue?.trim() || !token?.trim()) {
-    return {
-      name: database.name,
-      status: "skipped_no_config",
-      durationMs: Date.now() - startedAt,
-    };
+const MANAGEMENT_DATABASES_URL = "https://api.upstash.com/v2/redis/databases";
+const ACCOUNT_EMAIL_PATTERN = /^UPSTASH_ACCOUNT_([A-Z][A-Z0-9_]*)_EMAIL$/;
+const ACCOUNT_API_KEY_PATTERN = /^UPSTASH_ACCOUNT_([A-Z][A-Z0-9_]*)_API_KEY$/;
+
+export interface AccountConfig {
+  label: string;
+  emailEnv: string;
+  apiKeyEnv: string;
+}
+
+export function discoverAccounts(env: Env): AccountConfig[] {
+  const suffixes = new Map<string, { emailEnv?: string; apiKeyEnv?: string }>();
+  for (const key of Object.keys(env)) {
+    const emailMatch = ACCOUNT_EMAIL_PATTERN.exec(key);
+    const apiKeyMatch = emailMatch ? null : ACCOUNT_API_KEY_PATTERN.exec(key);
+    const suffix = emailMatch?.[1] ?? apiKeyMatch?.[1];
+    if (!suffix) continue;
+    const entry = suffixes.get(suffix) ?? {};
+    if (emailMatch) entry.emailEnv = key;
+    else entry.apiKeyEnv = key;
+    suffixes.set(suffix, entry);
   }
+  return [...suffixes.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([suffix, entry]) => ({
+      label: suffix.toLowerCase(),
+      emailEnv: entry.emailEnv ?? `UPSTASH_ACCOUNT_${suffix}_EMAIL`,
+      apiKeyEnv: entry.apiKeyEnv ?? `UPSTASH_ACCOUNT_${suffix}_API_KEY`,
+    }));
+}
 
-  const baseUrl = urlValue.trim().replace(/\/+$/, "");
+export function restUrlFromEndpoint(endpoint: string): string {
+  const value = endpoint.trim().replace(/\/+$/, "");
+  if (/^https?:\/\//i.test(value)) return value;
+  if (/(^|\.)upstash\.io$/i.test(value)) return "https://" + value;
+  return "https://" + value + ".upstash.io";
+}
+
+interface ManagementDatabase {
+  database_id?: unknown;
+  database_name?: unknown;
+  state?: unknown;
+  endpoint?: unknown;
+  rest_token?: unknown;
+}
+
+function textField(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+async function listAccountDatabases(
+  label: string,
+  email: string,
+  apiKey: string,
+): Promise<ManagementDatabase[] | null> {
+  let response: Response;
+  try {
+    response = await fetch(MANAGEMENT_DATABASES_URL, {
+      method: "GET",
+      headers: { Authorization: "Basic " + btoa(email + ":" + apiKey) },
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    console.error(JSON.stringify({ event: "account_discovery_failed", account: label }));
+    return null;
+  }
+  if (!response.ok) {
+    console.error(JSON.stringify({ event: "account_discovery_failed", account: label, status: response.status }));
+    return null;
+  }
+  try {
+    const payload: unknown = await response.json();
+    if (!Array.isArray(payload)) throw new Error("invalid management response");
+    return payload as ManagementDatabase[];
+  } catch {
+    console.error(JSON.stringify({ event: "account_discovery_failed", account: label }));
+    return null;
+  }
+}
+
+async function pingDatabase(database: PingTarget): Promise<PingResult> {
+  const startedAt = Date.now();
+  const token = database.token;
+  const baseUrl = database.url;
   const timestamp = new Date().toISOString();
   const headers = { Authorization: "Bearer " + token };
   const writeUrl =
@@ -142,8 +227,97 @@ async function pingDatabase(database: DatabaseConfig, env: Env): Promise<PingRes
   };
 }
 
+interface TargetResolution {
+  targets: PingTarget[];
+  extraResults: PingResult[];
+}
+
+export async function resolveTargets(
+  env: Env,
+  databases: DatabaseConfig[] = DATABASES,
+): Promise<TargetResolution> {
+  const extraResults: PingResult[] = [];
+  const staticTargets: PingTarget[] = [];
+  const staticUrls = new Set<string>();
+
+  for (const database of databases) {
+    const url = env[database.urlEnv]?.trim().replace(/\/+$/, "");
+    const token = env[database.tokenEnv]?.trim();
+    if (!url || !token) {
+      extraResults.push({ name: database.name, status: "skipped_no_config", durationMs: 0 });
+      continue;
+    }
+    staticTargets.push({ name: database.name, url, token });
+    staticUrls.add(url);
+  }
+
+  const discoveredTargets: PingTarget[] = [];
+  const discoveredUrls = new Set<string>();
+
+  for (const account of discoverAccounts(env)) {
+    const startedAt = Date.now();
+    const accountResult = (status: PingStatus): PingResult => ({
+      name: `account:${account.label}`,
+      status,
+      durationMs: Date.now() - startedAt,
+    });
+    const email = env[account.emailEnv]?.trim();
+    const apiKey = env[account.apiKeyEnv]?.trim();
+    if (!email || !apiKey) {
+      extraResults.push(accountResult("skipped_no_config"));
+      continue;
+    }
+
+    const listed = await listAccountDatabases(account.label, email, apiKey);
+    if (listed === null) {
+      extraResults.push(accountResult("network_error"));
+      continue;
+    }
+
+    const active = listed.filter((database) => textField(database.state) === "active");
+    if (active.length === 0) {
+      extraResults.push(accountResult("skipped_no_config"));
+      continue;
+    }
+
+    for (const database of active) {
+      const rawName =
+        textField(database.database_name).replace(/[\r\n]+/g, " ") ||
+        textField(database.database_id).replace(/[\r\n]+/g, " ") ||
+        "unnamed";
+      const name = `${account.label}/${rawName}`;
+      const endpoint = textField(database.endpoint);
+      if (!endpoint) {
+        extraResults.push({
+          name,
+          status: "skipped_no_config",
+          durationMs: Date.now() - startedAt,
+        });
+        continue;
+      }
+      const url = restUrlFromEndpoint(endpoint);
+      if (staticUrls.has(url) || discoveredUrls.has(url)) continue;
+      const token = textField(database.rest_token);
+      if (!token) {
+        extraResults.push({
+          name,
+          status: "skipped_no_config",
+          durationMs: Date.now() - startedAt,
+        });
+        continue;
+      }
+      discoveredTargets.push({ name, url, token });
+      discoveredUrls.add(url);
+    }
+  }
+
+  return { targets: [...staticTargets, ...discoveredTargets], extraResults };
+}
+
 export async function pingAll(env: Env, databases: DatabaseConfig[] = DATABASES): Promise<PingResult[]> {
-  return Promise.all(databases.map((database) => pingDatabase(database, env)));
+  const { targets, extraResults } = await resolveTargets(env, databases);
+  const results = await Promise.all(targets.map((target) => pingDatabase(target)));
+  return [...results, ...extraResults];
 }
 
 async function notifyDiscord(env: Env, results: PingResult[]): Promise<void> {

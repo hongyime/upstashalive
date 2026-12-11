@@ -81,3 +81,35 @@
 - Mutation rerun exited 0 at 95.88% (62 killed, 101 timeout, 7 survived,
   53 no-cov). This differs from the Dec 6 baseline (81.18%): the gap is
   timeouts, not newly killed survivors. `src/` unchanged.
+
+## 2026-12-11 - Option B: per-account discovery (implemented, NOT deployed)
+
+- Modeled on supabasealive's discovery pattern, adapted: accounts are
+  configured purely by secrets — `UPSTASH_ACCOUNT_<LABEL>_EMAIL` +
+  `UPSTASH_ACCOUNT_<LABEL>_API_KEY` pairs are scanned from env at runtime
+  (no code change per account). Each run lists that account's databases via
+  `GET api.upstash.com/v2/redis/databases` (Basic email:key, 10s timeout),
+  pings only `state == "active"` ones (reported as `<label>/<name>`), and
+  dedupes against static entries by REST URL. List failure/partial creds/
+  zero active/tokenless DB -> network_error or skipped_no_config for that
+  account/DB, with the static DATABASES registry still pinged as fallback.
+  Management responses are never logged or returned (leakage-tested).
+  Root page stays static (no management call per view).
+- Why: a free Upstash account holds exactly 1 database (official pricing),
+  so many free accounts are the scaling unit, not databases. New DBs in a
+  configured account enrol automatically; new accounts need one Read/Write
+  Developer API key + 2 secrets (deploy script discovers them by prefix).
+- Verified: typecheck, `npm test` 44/44 (9 new discovery tests: active-only
+  filtering, tokenless, list failure + fallback, partial creds, dedupe,
+  no-secret-leak), build, smoke, audit-high clean, visual+a11y 1/1,
+  mutation exit 0 at 75.56% (192 killed, 12 timeout, 66 survived — the
+  drop vs Dec 11's 95.88% is timeouts normalising plus survivors in the new
+  discovery branches; `src/index.ts` grew by that feature).
+- NOT verified live: no Developer API credentials exist on this machine, so
+  the Management API response shape is docs-based; endpoint handling is
+  defensive (slug, bare *.upstash.io host, or full URL). Worker NOT
+  redeployed — activation needs Bryan: create a Read/Write Developer API
+  key per native account (Credential Protection on an account hides
+  rest_token -> that DB reports skipped_no_config and needs its static
+  entry), set the UPSTASH_ACCOUNT_* secrets, then approve a deploy and
+  check one manual /ping.
