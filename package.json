@@ -9,7 +9,7 @@
     "tail": "wrangler tail",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
-    "test:integration": "node --test tests/upstash.integration.test.mjs",
+    "test:integration": "node --test tests/upstash.integration.test.mjs tests/redis.integration.test.mjs",
     "test:visual": "playwright test",
     "test:mutation": "stryker run",
     "test:mutation:vitest": "vitest run",
@@ -25,6 +25,8 @@
     "@stryker-mutator/typescript-checker": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "fast-check": "^4.11.0",
+    "redis": "^6.4.0",
+    "testcontainers": "^12.2.2",
     "typescript": "^5.6.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.0.0"
