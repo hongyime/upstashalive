@@ -113,3 +113,15 @@
   rest_token -> that DB reports skipped_no_config and needs its static
   entry), set the UPSTASH_ACCOUNT_* secrets, then approve a deploy and
   check one manual /ping.
+
+## 2026-12-11 - Option B deployed
+
+- Deployed `6119bd9` at Bryan's request with plain `wrangler deploy`
+  (Worker version `e187b596-dfc5-4326-abd7-5e677cc92567`); existing Worker
+  secrets kept untouched. Discovery is inactive until
+  `UPSTASH_ACCOUNT_*` secrets are set — static pinging unchanged.
+- Post-deploy live checks passed: smoke on the workers.dev URL, `/health`
+  ok, `/` 200, `/ping` without secret 401.
+- Activation next step is Bryan's: Read/Write Developer API key per native
+  account -> set the secret pair -> one manual /ping to confirm discovered
+  names report ok.

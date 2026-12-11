@@ -33,3 +33,6 @@
   management responses never logged). Not deployed and not yet live-verified
   (no Developer API credentials locally); suite 44/44, visual 1/1,
   mutation exit 0 at 75.56%.
+- 2026-12-11: Deployed Option B (`6119bd9`, version `e187b596-…`) via plain
+  `wrangler deploy`, keeping existing secrets; discovery inactive until
+  account keys are set. Live smoke passed post-deploy.
