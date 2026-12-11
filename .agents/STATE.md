@@ -189,5 +189,31 @@
   temp fixture + `npx` shim, 4 cases (missing-required refusal, minimal
   put set, full discovery incl. near-miss exclusion, empty Discord),
   sentinel-value leak asserts. `deploy-worker.sh` unchanged (no bug found).
-- Suite now 53 tests (52 pass, 1 integration skip). Deliberately deferred:
-  Vitest mutation runner, `t.assert.snapshot` migration, Testcontainers.
+- Suite now 53 tests (52 pass, 1 integration skip). The three items
+  initially deferred there were then implemented below at owner request.
+
+## 2026-12-11 - Deferred test items un-deferred (snapshot API, Vitest mutation, Testcontainers)
+
+- Snapshot API (`0726523`): `tests/snapshot.test.mjs` now uses built-in
+  `t.assert.snapshot()` (3 snapshots, `tests/snapshot.test.mjs.snapshot`
+  committed; `--test-update-snapshots` verified idempotent). Also feeds
+  the Vitest shim below.
+- Vitest mutation (`9daddd3`): copied supabasealive's shim pattern —
+  `vitest.config.mjs` aliases `node:test` to `mutation/node-test-shim.ts`
+  (copied verbatim) so the core suites run under both node:test (primary)
+  and Vitest; `mutation/worker.vitest.ts` adds a native subset (8 tests).
+  Stryker switched to the Vitest runner (`coverageAnalysis: off`,
+  concurrency 4). Verified: `vitest run` 54 pass (its snapshots live in
+  `tests/__snapshots__/` alongside the node snapshot file), and
+  `npm run test:mutation` completes exit 0 in 3m18s (was 7–9 min) at
+  79.52% (329 killed, 1 timeout, 64 survived, 21 no-cov; thresholds
+  unchanged, break null).
+- Testcontainers Redis (`cd5c43e`): `tests/redis.integration.test.mjs`
+  starts `redis:7-alpine` via GenericContainer behind a minimal
+  Upstash-REST-shaped adapter and drives real `pingAll` against it
+  (ok result, key + TTL asserted, cleanup in `finally`); skips when
+  Docker is unavailable. Adapted from supabasealive's Postgres pattern —
+  there is no SQL in this repo. Passes locally (~9s) and in CI.
+  `test:integration` now includes it. Suite: 54 tests (53 pass, 1 skip).
+  New devDeps (vitest, stryker vitest-runner, testcontainers, redis)
+  keep `npm audit --audit-level=high` clean.

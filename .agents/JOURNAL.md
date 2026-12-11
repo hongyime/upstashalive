@@ -52,3 +52,8 @@
   bare `node --test` discovery, copied bot-merge Python suite (script
   byte-identical), and a stubbed-`wrangler` harness for `deploy-worker.sh`
   (4 cases, script unchanged). Suite 53 tests (52 pass, 1 skip).
+- 2026-12-11: Un-deferred the three remaining items at owner request:
+  `t.assert.snapshot` migration, Vitest-backed Stryker mutation (3m18s,
+  79.52%, via node:test shim copied from supabasealive), and a
+  Testcontainers real-Redis integration test through a REST adapter
+  (Postgres pattern adapted; no SQL here). Suite 54 (53 pass, 1 skip).
