@@ -174,3 +174,20 @@
   accounts are now discovery + static-fallback. Live root lists each
   database name once; smoke and unauthenticated `/ping` (401) pass. The
   next 08:17 UTC cron exercises both paths end to end.
+
+## 2026-12-11 - Test-structure alignment with supabasealive (T1–T3)
+
+- T1 bare `node --test` discovery (`c91324f`): `scripts.test` no longer
+  enumerates files; probe-verified (temporary test auto-discovered, then
+  removed). The opt-in integration test is now included in `npm test` and
+  skips without env.
+- T2 bot-merge suite (`873aa3e`): `tests/test_checked_bot_merge.py`
+  (14 cases) + 15-line node wrapper copied verbatim from supabasealive;
+  synced `.github/scripts/checked-bot-merge.py` re-verified byte-identical
+  (sha256 `9156d62d…`) before copying.
+- T3 deploy-script harness (`a87ca8b`): `tests/deploy-script.test.mjs` —
+  temp fixture + `npx` shim, 4 cases (missing-required refusal, minimal
+  put set, full discovery incl. near-miss exclusion, empty Discord),
+  sentinel-value leak asserts. `deploy-worker.sh` unchanged (no bug found).
+- Suite now 53 tests (52 pass, 1 integration skip). Deliberately deferred:
+  Vitest mutation runner, `t.assert.snapshot` migration, Testcontainers.

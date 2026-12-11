@@ -48,3 +48,7 @@
 - 2026-12-11: Enabled account-1 discovery MAIN (Gmail-paired key supplied
   by owner, values unrecorded; list verified `theprawnsplit` active).
   Both accounts now run discovery with static fallback, deduped by URL.
+- 2026-12-11: Aligned test structure with supabasealive per approved spec:
+  bare `node --test` discovery, copied bot-merge Python suite (script
+  byte-identical), and a stubbed-`wrangler` harness for `deploy-worker.sh`
+  (4 cases, script unchanged). Suite 53 tests (52 pass, 1 skip).
