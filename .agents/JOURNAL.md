@@ -57,3 +57,9 @@
   79.52%, via node:test shim copied from supabasealive), and a
   Testcontainers real-Redis integration test through a REST adapter
   (Postgres pattern adapted; no SQL here). Suite 54 (53 pass, 1 skip).
+- 2026-12-14: Registered `composed-python-254716` through the existing
+  env-scanned static Worker-secret convention, rather than adding a registry
+  entry; authenticated REST PING and write/read keepalive probes succeeded.
+- 2026-12-15: Renamed that Worker-facing static label to `swiperboxd` by
+  replacing its suffixed secret pair; retained the same Upstash database and
+  kept three static bindings total.

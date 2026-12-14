@@ -49,6 +49,7 @@ emails/API keys, and Developer API responses are never returned or logged.
 | --- | --- | --- |
 | theprawnsplit | UPSTASH_REDIS_REST_URL | UPSTASH_REDIS_REST_TOKEN |
 | sgconnectsphere | UPSTASH_REDIS_REST_URL_SGCONNECTSPHERE | UPSTASH_REDIS_REST_TOKEN_SGCONNECTSPHERE |
+| swiperboxd | UPSTASH_REDIS_REST_URL_SWIPERBOXD | UPSTASH_REDIS_REST_TOKEN_SWIPERBOXD |
 
 | Other secret | Purpose |
 | --- | --- |
