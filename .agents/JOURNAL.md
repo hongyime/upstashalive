@@ -63,3 +63,8 @@
 - 2026-12-15: Renamed that Worker-facing static label to `swiperboxd` by
   replacing its suffixed secret pair; retained the same Upstash database and
   kept three static bindings total.
+- 2026-12-16: Registered `sgbustimings` through the existing env-scanned
+  static-secret convention so the Worker configuration, rather than source
+  code, remains the database registry.
+- 2026-12-16: Registered `uniqlosgproducts` through the same static-secret
+  convention; the existing runtime discovery already covers additional labels.

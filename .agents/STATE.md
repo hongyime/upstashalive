@@ -1,6 +1,6 @@
 # STATE
 
-## 2026-12-15 - Third database registered and relabelled (configuration only)
+## 2026-12-16 - Fifth database registered (configuration only)
 
 - Registered the Upstash database labelled `swiperboxd` using the env-scanned
   static secret pair `UPSTASH_REDIS_REST_URL_SWIPERBOXD` /
@@ -12,6 +12,13 @@
   Secret values are not recorded here.
 - Documented the binding with empty `.env.example` placeholders and the
   README database-to-secret mapping table.
+- Added `sgbustimings` through the same env-scanned static secret convention;
+  its authenticated REST PING and keepalive SET/GET succeeded. There are now
+  four matched static URL/token pairs. Secret values are not recorded here.
+- Added `uniqlosgproducts` through the same static-secret convention. Its
+  REST URL/token pair is documented as empty placeholders only; its
+  authenticated PING and seven-day keepalive SET/GET succeeded before both
+  credentials were uploaded as Worker secrets.
 - Cloudflare's deployment-list request was transiently unavailable and the
   configured `workers.dev` subdomain is not in repository configuration, so
   the live status-page label could not be checked in this session. This does
@@ -19,17 +26,18 @@
 
 ## Current live configuration
 
-- Static fallback pairs cover `theprawnsplit`, `sgconnectsphere`, and
-  `swiperboxd`. Account discovery is also configured for the
+- Static fallback pairs cover `theprawnsplit`, `sgconnectsphere`,
+  `swiperboxd`, `sgbustimings`, and `uniqlosgproducts`. Account discovery is
+  also configured for the
   first two native accounts and dedupes against their static counterparts.
-- The Worker runs daily at 08:17 UTC. The most recent source verification
-  before this configuration-only change was 54 tests (53 pass, 1 opt-in
-  Upstash skip), typecheck, build, smoke, and audit-high clean.
+- The Worker runs daily at 08:17 UTC. After the fifth configuration change,
+  typecheck, 54 tests (53 pass, 1 opt-in Upstash skip), and the Wrangler
+  dry-run build passed.
 
 ### Waiting on Bryan
 
-- The newly supplied Redis token was pasted into chat. Rotate it in Upstash
-  when convenient, then replace the Worker token secret; it must never enter
-  a committed file.
+- The recently supplied Redis tokens were pasted into chat. Rotate them in
+  Upstash when convenient, then replace the matching Worker token secrets;
+  they must never enter a committed file.
 - Optional: run an authenticated live `/ping` after the next scheduled run
   to see the Worker report the new database by label.
