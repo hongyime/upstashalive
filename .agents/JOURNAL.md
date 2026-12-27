@@ -68,3 +68,7 @@
   code, remains the database registry.
 - 2026-12-16: Registered `uniqlosgproducts` through the same static-secret
   convention; the existing runtime discovery already covers additional labels.
+- 2026-12-27: Account discovery now refreshes the token of a URL-matched
+  static entry instead of discarding the discovered database, because dedupe
+  previously preferred the static pair and would keep failing forever with a
+  console-rotated token while discovery held the fresh one.

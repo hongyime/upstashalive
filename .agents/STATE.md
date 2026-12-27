@@ -1,5 +1,31 @@
 # STATE
 
+## 2026-12-27 - Full Upstash audit; discovered token now refreshes static pair
+
+- Audited every Upstash database reachable from this repo, the live Worker
+  secrets list, GitHub, and local app checkouts: five Redis databases
+  (`theprawnsplit`, `sgconnectsphere`, `swiperboxd`, `sgbustimings`,
+  `uniqlosgproducts`), all with static Worker secret pairs; account discovery
+  additionally covers the first two accounts. No Vector/Search/Blob databases
+  found. `sgconnectsphere` is account two's Redis database; its app
+  (`sgConnectSphere2026`) deliberately pauses the notification transport
+  behind two flags, so the daily keepalive ping is the traffic that holds it.
+- Fixed a silent-failure mode: when a discovered database's REST URL matched
+  a static entry, discovery was discarded and the static token always won,
+  so a token rotated in the Upstash console would fail every run with no
+  signal. The discovered token now replaces the static one when returned.
+- Direct REST probes with local app credentials succeeded (SET/GET
+  `upstashalive:ping`) for `swiperboxd` and `uniqlosgproducts`. A stale
+  Dec 2 Vercel preview endpoint for swiperboxd no longer resolves; production
+  env vars were refreshed Dec 14 and are unaffected.
+- `DISCORD_WEBHOOK_URL` is not set on the live Worker, so non-OK runs
+  currently alert nobody; the sgconnectsphere inactivity email may predate
+  or have evaded the Dec 11-16 registrations.
+- Waiting on Bryan: set `DISCORD_WEBHOOK_URL` as a Worker secret; if any REST
+  token pasted into chat was rotated in Upstash, update that database's
+  Worker token secret (discovery self-heals `theprawnsplit` and
+  `sgconnectsphere` only).
+
 ## 2026-12-16 - Fifth database registered (configuration only)
 
 - Registered the Upstash database labelled `swiperboxd` using the env-scanned
@@ -36,8 +62,8 @@
 
 ### Waiting on Bryan
 
-- The recently supplied Redis tokens were pasted into chat. Rotate them in
-  Upstash when convenient, then replace the matching Worker token secrets;
-  they must never enter a committed file.
+- Set `DISCORD_WEBHOOK_URL` as a Worker secret so non-OK runs alert somebody.
+- If a REST token pasted into chat was rotated in Upstash, replace the
+  matching Worker token secret; it must never enter a committed file.
 - Optional: run an authenticated live `/ping` after the next scheduled run
-  to see the Worker report the new database by label.
+  to see the Worker report every database by label.

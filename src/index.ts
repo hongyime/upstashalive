@@ -267,7 +267,7 @@ export async function resolveTargets(
 ): Promise<TargetResolution> {
   const extraResults: PingResult[] = [];
   const staticTargets: PingTarget[] = [];
-  const staticUrls = new Set<string>();
+  const staticByUrl = new Map<string, PingTarget>();
 
   const effectiveDatabases = [...databases, ...discoverStaticDatabases(env, databases)];
   for (const database of effectiveDatabases) {
@@ -277,8 +277,9 @@ export async function resolveTargets(
       extraResults.push({ name: database.name, status: "skipped_no_config", durationMs: 0 });
       continue;
     }
-    staticTargets.push({ name: database.name, url, token });
-    staticUrls.add(url);
+    const target: PingTarget = { name: database.name, url, token };
+    staticTargets.push(target);
+    if (!staticByUrl.has(url)) staticByUrl.set(url, target);
   }
 
   const discoveredTargets: PingTarget[] = [];
@@ -326,8 +327,17 @@ export async function resolveTargets(
         continue;
       }
       const url = restUrlFromEndpoint(endpoint);
-      if (staticUrls.has(url) || discoveredUrls.has(url)) continue;
-      const token = textField(database.rest_token);
+      const discoveredToken = textField(database.rest_token);
+      const staticTarget = staticByUrl.get(url);
+      if (staticTarget) {
+        // Discovery returns the account's current REST token, so it refreshes
+        // a static pair whose token was rotated in the Upstash console.
+        // No token in the response (credential protection) keeps the static one.
+        if (discoveredToken) staticTarget.token = discoveredToken;
+        continue;
+      }
+      if (discoveredUrls.has(url)) continue;
+      const token = discoveredToken;
       if (!token) {
         extraResults.push({
           name,

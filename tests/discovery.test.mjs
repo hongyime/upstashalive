@@ -169,6 +169,28 @@ test("discovered database matching a static REST URL is pinged once, under the s
   );
 });
 
+test("discovered token refreshes a stale static token for the same REST URL", async (t) => {
+  const { calls } = installMocks(
+    t,
+    managementOk([
+      {
+        database_name: "theprawnsplit",
+        state: "active",
+        endpoint: "static-db",
+        rest_token: "fresh-discovered-token",
+      },
+    ]),
+  );
+  const results = await pingAll(ACCT_ENV);
+  assert.deepEqual(
+    results.map((r) => [r.name, r.status]),
+    [["theprawnsplit", "ok"]],
+  );
+  const post = calls.find((c) => c.method === "POST");
+  assert.equal(post.headers.get("Authorization"), "Bearer fresh-discovered-token");
+  assert.equal(JSON.stringify(results).includes(STATIC_TOKEN), false);
+});
+
 test("active database without a REST token reports skipped_no_config and is not pinged", async (t) => {
   const { calls } = installMocks(
     t,

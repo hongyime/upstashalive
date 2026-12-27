@@ -37,7 +37,10 @@ and [Upstash REST API](https://upstash.com/docs/redis/features/restapi).
   <label>/<database name>. Only state "active" databases are pinged. If
   discovery fails for an account, that account reports network_error and the
   static registry below is still pinged as a fallback. A discovered database
-  whose REST URL matches a static entry is pinged once, under its static name.
+  whose REST URL matches a static entry is pinged once, under its static name;
+  the discovered REST token replaces the static token when the Developer API
+  returns one, so a token rotated in the Upstash console does not strand the
+  static pair with a stale credential.
 
 Only the database name, status, HTTP status codes, and duration appear in
 results. REST URLs, tokens, the ping secret, the Discord webhook URL, account
