@@ -14,6 +14,13 @@
   a static entry, discovery was discarded and the static token always won,
   so a token rotated in the Upstash console would fail every run with no
   signal. The discovered token now replaces the static one when returned.
+- The 2026-12-27 08:17 UTC scheduled run (live Worker logs) reported
+  `sgconnectsphere` as `read_fail` with write=200/read=200 while the other
+  four databases were `ok`: the SET landed (real traffic), but the GET was
+  served by a lagging replica with the previous value. The read-back now
+  sends the SET response's `upstash-sync-token` (read-your-writes); the
+  header flow was verified live against `swiperboxd` and `uniqlosgproducts`.
+  Confirmation for `sgconnectsphere` itself is the next 08:17 UTC run.
 - Direct REST probes with local app credentials succeeded (SET/GET
   `upstashalive:ping`) for `swiperboxd` and `uniqlosgproducts`. A stale
   Dec 2 Vercel preview endpoint for swiperboxd no longer resolves; production

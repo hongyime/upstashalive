@@ -44,6 +44,7 @@ function stubFetch(t, options = {}) {
   const storedValues = new Map();
   const writeFailures = options.writeFailures ?? new Map();
   const readFailures = options.readFailures ?? new Map();
+  const syncTokens = options.syncTokens ?? new Map();
   const networkFailures = options.networkFailures ?? new Set();
   const upstreamErrorBody = SECRET_VALUES.join(" ");
 
@@ -70,9 +71,12 @@ function stubFetch(t, options = {}) {
       }
       const value = decodeURIComponent(url.pathname.split("/")[3]);
       storedValues.set(url.hostname, value);
+      const responseHeaders = { "Content-Type": "application/json" };
+      const syncToken = syncTokens.get(url.hostname);
+      if (syncToken) responseHeaders["upstash-sync-token"] = syncToken;
       return new Response(JSON.stringify({ result: "OK" }), {
         status: 200,
-        headers: { "Content-Type": "application/json" },
+        headers: responseHeaders,
       });
     }
 
@@ -166,6 +170,22 @@ test("GET failures report read_fail after a successful SET", async (t) => {
   assert.equal(failed.status, "read_fail");
   assert.equal(failed.readStatus, 502);
   assert.deepEqual(failedCalls.map((call) => call.method), ["POST", "GET"]);
+});
+
+test("read-back carries the write response sync token for read-your-writes", async (t) => {
+  const mock = stubFetch(t, {
+    syncTokens: new Map([["theprawnsplit.redis.invalid", "synthetic-sync-token"]]),
+  });
+  const response = await worker.fetch(manualRequest(), configuredEnv());
+  const payload = await response.json();
+  const result = payload.results.find((r) => r.name === "theprawnsplit");
+  const getCall = mock.calls.find(
+    (call) => call.method === "GET" && new URL(call.url).hostname === "theprawnsplit.redis.invalid",
+  );
+
+  assert.equal(result.status, "ok");
+  assert.equal(getCall.headers.get("upstash-sync-token"), "synthetic-sync-token");
+  assert.equal(JSON.stringify(payload).includes("synthetic-sync-token"), false);
 });
 
 test("fetch exceptions return network_error without exposing error details", async (t) => {

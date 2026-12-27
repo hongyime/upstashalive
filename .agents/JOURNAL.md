@@ -72,3 +72,7 @@
   static entry instead of discarding the discovered database, because dedupe
   previously preferred the static pair and would keep failing forever with a
   console-rotated token while discovery held the fresh one.
+- 2026-12-27: Ping read-back sends the write's `upstash-sync-token`, because
+  the 08:17 run showed `sgconnectsphere` returning `read_fail` (200/200) from
+  a lagging replica under eventual consistency; the write itself was landing
+  as real traffic.

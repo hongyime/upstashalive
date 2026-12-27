@@ -221,11 +221,16 @@ async function pingDatabase(database: PingTarget): Promise<PingResult> {
     };
   }
 
+  // Upstash replicas are eventually consistent; the write's sync token makes
+  // the read-back reflect the write instead of a stale replica value.
+  const syncToken = writeResponse.headers.get("upstash-sync-token");
+  const readHeaders = syncToken ? { ...headers, "upstash-sync-token": syncToken } : headers;
+
   let readResponse: Response;
   try {
     readResponse = await fetch(baseUrl + "/get/" + PING_KEY, {
       method: "GET",
-      headers,
+      headers: readHeaders,
       signal: AbortSignal.timeout(10_000),
     });
   } catch {
